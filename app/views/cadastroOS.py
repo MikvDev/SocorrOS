@@ -30,7 +30,7 @@ def mostrar_tela_cadastro(window, listaDispositivos):
         problemaDispositivo = inputProblemaDispositivo.get().strip()
 
         if valorOS == "" or nomeCliente == "" or equipamento == "" or marcaDispositivo == "" or telefone == "" or problemaDispositivo == "":
-            print("Preencha todos os campos")
+            messagebox.showwarning("Atenção", "Preencha todos os campos")
             return
 
         try:

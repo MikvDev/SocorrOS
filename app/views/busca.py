@@ -7,10 +7,33 @@ import customtkinter as ctk
 def mostrar_tela_busca(window, listaDispositivos):
     for widget in window.winfo_children():
         widget.destroy()
+        
+    def adicionar_os(os):
+        
+                   
+                        texto_os = f"OS-{os.numero} | cliente: {os.cliente} | equipamento: {os.equipamento} | status: {os.situacao}"
+                        
+                        listaOS = ctk.CTkButton(
+                            listaResultado,
+                            text=texto_os,
+                            anchor="w",
+                            fg_color="transparent",
+                            text_color=("black", "white"),
+                            hover_color=("gray80", "gray25"),
+                            font=("DM Sans", 12, "bold"),
+                            image=icone_usuario,
+                            border_width=1,
+                            border_color=("gray70", "gray30"),
+                            
+                            
+                        )
+                        listaOS.pack()
     def voltar():
         from app.views.cadastroOS import mostrar_tela_cadastro
         mostrar_tela_cadastro(window, listaDispositivos)
     def buscaOS():
+        for widget in listaResultado.winfo_children():
+            widget.destroy()
         termo_busca = str(inputBusca.get().strip())
         
         existe = False
@@ -35,8 +58,8 @@ def mostrar_tela_busca(window, listaDispositivos):
                 )
                 listaOS.pack()
         if not existe:
-            print("Esta os não foi encontrada")
-                
+            messagebox.showwarning("Atenção", "OS não encontrada")
+    
     # icones 
     icone_voltar = tk.PhotoImage(file="app/assets/chevron-left.png")
     icone_busca = tk.PhotoImage(file="app/assets/search.png")
@@ -67,3 +90,6 @@ def mostrar_tela_busca(window, listaDispositivos):
     
     inputBusca.grid(row=0, column=1)
     btnBusca.grid(row=0, column=2)
+    
+    for os in listaDispositivos:
+        adicionar_os(os)
