@@ -1,17 +1,19 @@
 import tkinter as tk
 from tkinter import messagebox
+from app.models.database import cadastrar_os
+from app.models.database import init_db
 import customtkinter as ctk
 from app.models.OrdemServico import OrdemServico
 
 
-def mostrar_tela_cadastro(window, listaDispositivos):
+def mostrar_tela_cadastro(window):
     for widget in window.winfo_children():
         widget.destroy()
 
     # Funções da janela 
     def tela_busca():
         from app.views.busca import mostrar_tela_busca
-        mostrar_tela_busca(window, listaDispositivos)
+        mostrar_tela_busca(window)
 
     def limpar_janela():
         inputEquipamentoCliente.delete(0, "end")
@@ -39,7 +41,7 @@ def mostrar_tela_cadastro(window, listaDispositivos):
                 messagebox.showwarning("Atenção", "Valor do dipositivo não pode ser menor que 0!")
             else:
                 novaOS = OrdemServico(nomeCliente, telefone, equipamento, marcaDispositivo, problemaDispositivo, valorOS)
-                listaDispositivos.append(novaOS)
+                numero = cadastrar_os(novaOS)
                 messagebox.showinfo("Sucesso!", f"OS-{novaOS.numero} cadastrada!")
                 limpar_janela()
         except ValueError:
