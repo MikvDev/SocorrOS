@@ -34,8 +34,9 @@ class OrdemServico:
         print(f"Valor: R$ {self.valor:.2f}")
         print(f"Situação: {self.situacao}")
 
-
-
+# teste
+teste = OrdemServico("João Silva", "123456789", "Notebook", "Dell Inspiron", "Tela quebrada", 1500.00, StrSituacao.PENDENTE)
+teste.exibir_informacoes()
 
 
 # Atributos e metodos para serem implementados
