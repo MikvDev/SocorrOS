@@ -137,6 +137,25 @@ def listar_os():
     finally:
         cursor.close()
         conn.close()
+def atualizar_situacao_os(numero, situacao):
+    # Garante que a situação seja uma das válidas do sistema
+    situacao_valida = StrSituacao(situacao).value
+
+    conn, cursor = get_db_connection()
+
+    try:
+        cursor.execute("""
+            UPDATE ordens_servico
+            SET situacao = ?
+            WHERE numero = ?
+        """, (situacao_valida, numero))
+
+        conn.commit()
+        return cursor.rowcount > 0
+
+    finally:
+        cursor.close()
+        conn.close()
 def listar_clientes():
     conn, cursor = get_db_connection()
 
