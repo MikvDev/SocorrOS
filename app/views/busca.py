@@ -15,7 +15,11 @@ load_dotenv()
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 _env_model = os.getenv("GROQ_MODEL")
-GROQ_MODEL = _env_model.strip().rstrip(";")
+
+if not _env_model or not _env_model.strip():
+    GROQ_MODEL = "llama-3.1-8b-instant"
+else:
+    GROQ_MODEL = _env_model.strip().rstrip(";")
 
 
 # =====================================================
@@ -161,30 +165,43 @@ A validação do técnico responsável é obrigatória."
 """
 
         # =================================================
-        # REQUISIÇÃO EM SEGUNDO PLANO
+        # REQUISIÇÃO EM SEGUNDO PLANO (COM TENTATIVAS DE MODELOS)
         # =================================================
 
         def requisicao():
             try:
-                # Inicializa o cliente do Groq
                 cliente_groq = Groq(api_key=GROQ_API_KEY)
+                
+                # Lista de modelos para tentar caso o principal dê erro
+                modelos_para_tentar = [GROQ_MODEL, "llama-3.1-8b-instant", "llama-3.3-70b-versatile"]
+                
+                resposta = None
+                ultimo_erro = None
 
-                # Envia o prompt para a API do Groq
-                resposta = cliente_groq.chat.completions.create(
-                    model=GROQ_MODEL,
-                    messages=[
-                        {
-                            "role": "system",
-                            "content": "Você é um assistente técnico especializado."
-                        },
-                        {
-                            "role": "user",
-                            "content": prompt
-                        }
-                    ],
-                    max_tokens=1800,
-                    temperature=0.4
-                )
+                for modelo in modelos_para_tentar:
+                    try:
+                        resposta = cliente_groq.chat.completions.create(
+                            model=modelo,
+                            messages=[
+                                {
+                                    "role": "system",
+                                    "content": "Você é um assistente técnico especializado."
+                                },
+                                {
+                                    "role": "user",
+                                    "content": prompt
+                                }
+                            ],
+                            max_tokens=1800,
+                            temperature=0.4
+                        )
+                        break # Se deu certo, sai do loop
+                    except Exception as e:
+                        ultimo_erro = e
+                        continue
+
+                if not resposta:
+                    raise ultimo_erro
 
                 # Extrai o texto gerado da resposta
                 texto_gerado = resposta.choices[0].message.content
