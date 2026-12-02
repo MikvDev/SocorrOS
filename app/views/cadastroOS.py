@@ -1,17 +1,20 @@
 import tkinter as tk
 from tkinter import messagebox
+
+from app.models.database import cadastrar_os, init_db, listar_clientes
+from app.models.OrdemServico import OrdemServico, StrSituacao
 import customtkinter as ctk
 from app.models.OrdemServico import OrdemServico
 
 
-def mostrar_tela_cadastro(window, listaDispositivos):
+def mostrar_tela_cadastro(window):
     for widget in window.winfo_children():
         widget.destroy()
 
     # Funções da janela 
     def tela_busca():
         from app.views.busca import mostrar_tela_busca
-        mostrar_tela_busca(window, listaDispositivos)
+        mostrar_tela_busca(window)
 
     def limpar_janela():
         inputEquipamentoCliente.delete(0, "end")
@@ -22,29 +25,84 @@ def mostrar_tela_cadastro(window, listaDispositivos):
         inputValorOS.delete(0, "end")
 
     def cadastroOS():
-        valorOS = inputValorOS.get().strip()
-        nomeCliente = inputNomeCliente.get().strip()
+        clienteSelecionado = inputNomeCliente.get()
         equipamento = inputEquipamentoCliente.get().strip()
         marcaDispositivo = inputMarcaDispositivo.get().strip()
         telefone = inputTelefoneCliente.get().strip()
         problemaDispositivo = inputProblemaDispositivo.get().strip()
+        valorOS = inputValorOS.get().strip()
 
-        if valorOS == "" or nomeCliente == "" or equipamento == "" or marcaDispositivo == "" or telefone == "" or problemaDispositivo == "":
-            messagebox.showwarning("Atenção", "Preencha todos os campos")
+        if (
+            clienteSelecionado not in clientes_por_opcao
+            or equipamento == ""
+            or marcaDispositivo == ""
+            or telefone == ""
+            or problemaDispositivo == ""
+            or valorOS == ""
+        ):
+            messagebox.showwarning(
+                "Atenção",
+                "Preencha todos os campos e selecione um cliente."
+            )
             return
 
         try:
             valorOS = float(valorOS)
-            if valorOS < 0:
-                messagebox.showwarning("Atenção", "Valor do dipositivo não pode ser menor que 0!")
-            else:
-                novaOS = OrdemServico(nomeCliente, telefone, equipamento, marcaDispositivo, problemaDispositivo, valorOS)
-                listaDispositivos.append(novaOS)
-                messagebox.showinfo("Sucesso!", f"OS-{novaOS.numero} cadastrada!")
-                limpar_janela()
-        except ValueError:
-            print("Campos numericos não podem receber textos!")
 
+            if valorOS < 0:
+                messagebox.showwarning(
+                    "Atenção",
+                    "O valor do dispositivo não pode ser menor que 0!"
+                )
+                return
+
+            cliente = clientes_por_opcao[clienteSelecionado]
+
+            nomeCliente = cliente["nome"]
+            id_cliente = cliente["id"]
+
+            situacao = StrSituacao(inputSituacao.get())
+
+            novaOS = OrdemServico(
+                nomeCliente,
+                telefone,
+                equipamento,
+                marcaDispositivo,
+                problemaDispositivo,
+                valorOS,
+                situacao
+            )
+
+            numero = cadastrar_os(novaOS, id_cliente)
+            novaOS.numero = numero
+
+            messagebox.showinfo(
+                "Sucesso!",
+                f"OS-{numero} cadastrada!"
+            )
+
+            limpar_janela()
+
+        except ValueError:
+            messagebox.showwarning(
+                "Atenção",
+                "Digite um valor numérico válido."
+            )
+    clientes = listar_clientes()
+    
+    clientes_por_opcao = {
+        f"{cliente['nome']} ({cliente['email']})": cliente
+        for cliente in clientes
+    }
+    
+    opcoes_clientes = [
+        "Selecione um cliente"
+    ] + list(clientes_por_opcao.keys())
+    
+    # Situações disponíveis
+    situacoes = [
+        situacao.value for situacao in StrSituacao
+    ]
     # Ícones
     window.icone_usuario = tk.PhotoImage(file="app/assets/user-round.png")
     window.icone_busca = tk.PhotoImage(file="app/assets/search.png")
@@ -73,13 +131,18 @@ def mostrar_tela_cadastro(window, listaDispositivos):
     lblSituacaoDispositvo = ctk.CTkLabel(ctnFormualario, text='Situação inicial: Pendente', font=("DM Sans", 12), image=window.icone_relogio, padx=8, compound="right")
 
     # Inputs
-    inputNomeCliente = ctk.CTkEntry(ctnFormualario, height=35, placeholder_text="Digite o nome do cliente")
+    inputNomeCliente = ctk.CTkComboBox(ctnFormualario,height=35,values=opcoes_clientes,state="readonly")
+
+    inputNomeCliente.set("Selecione um cliente")
     inputTelefoneCliente = ctk.CTkEntry(ctnFormualario, height=35, placeholder_text="Digite o telefone do cliente")
     inputEquipamentoCliente = ctk.CTkEntry(ctnFormualario, height=35, placeholder_text="Digite o equipamento")
     inputMarcaDispositivo = ctk.CTkEntry(ctnFormualario, height=35, placeholder_text="Digite a marca/modelo")
     inputValorOS = ctk.CTkEntry(ctnFormualario, height=35, placeholder_text="Digite o valor")
     inputProblemaDispositivo = ctk.CTkEntry(ctnFormualario, height=60, placeholder_text="Digite o problema")
+    inputSituacao = ctk.CTkComboBox(
+    ctnFormualario,height=35,values=situacoes,state="readonly")
 
+    inputSituacao.set(StrSituacao.PENDENTE.value)
     # Botões
     btnCadastrarOS = ctk.CTkButton(ctnBtns, text='Cadastrar', command=cadastroOS, font=("Plus Jakarta Sans", 12, "bold"), image=window.icone_cadastro, compound="right")
     btnLimparCampos = ctk.CTkButton(ctnBtns, text='Limpar', command=limpar_janela, font=("Plus Jakarta Sans", 12, "bold"), image=window.icone_lixo, compound="right")
@@ -110,7 +173,11 @@ def mostrar_tela_cadastro(window, listaDispositivos):
     lblValorOS.grid(row=6, column=0, sticky="w", padx=(0, 10), pady=(0, 4))
     inputValorOS.grid(row=7, column=0, sticky="ew", padx=(0, 10), pady=(0, 15))
 
-    lblSituacaoDispositvo.grid(row=7, column=1, sticky="w", padx=(10, 0), pady=(0, 15))
+    lblSituacaoDispositvo.configure(text="Situação inicial:")
+
+    lblSituacaoDispositvo.grid(row=6,column=1,sticky="w",padx=(10, 0),pady=(0, 4))
+ 
+    inputSituacao.grid(row=7,column=1,sticky="ew",padx=(10, 0),pady=(0, 15))
 
     lblProblemaDispositivo.grid(row=8, column=0, columnspan=2, sticky="w", pady=(0, 4))
     inputProblemaDispositivo.grid(row=9, column=0, columnspan=2, sticky="ew", pady=(0, 15))

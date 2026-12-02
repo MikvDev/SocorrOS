@@ -11,10 +11,10 @@ class StrSituacao(str,Enum):
         return str(self.value)
 
 class OrdemServico:
-    _contador_os = 1000
+    
     def __init__(self,  cliente: str, telefone:str, equipamento:str, marca_modelo:str, descricao:str, valor:float, situacao: StrSituacao = StrSituacao.PENDENTE):
-        OrdemServico._contador_os += 1
-        self.numero = str(OrdemServico._contador_os)
+        
+        self.numero = None
         self.cliente = cliente
         self.telefone = telefone 
         self.equipamento = equipamento

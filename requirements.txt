@@ -3,3 +3,5 @@ darkdetect==0.8.0
 packaging==26.4
 huggingface_hub
 python-dotenv
+setuptools==84.2.1
+wheel==0.48.0
