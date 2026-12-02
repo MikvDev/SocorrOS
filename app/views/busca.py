@@ -508,7 +508,6 @@ A validação do técnico responsável é obrigatória."
         command=buscaOS
     )
 
-<<<<<<< HEAD
     listaResultado = ctk.CTkScrollableFrame(
         ctnBuscaResultado,
         orientation="vertical",
@@ -520,19 +519,12 @@ A validação do técnico responsável é obrigatória."
         ctnVoltar,
         text="Tela de cadastro",
         width=170,
-=======
-    btnVoltar = ctk.CTkButton(
-        ctnVoltar,
-        text="Tela de cadastro",
-        width=10,
->>>>>>> origin/develop
         command=voltar,
         image=icone_voltar,
         font=("DM Sans", 12, "bold"),
         compound="left"
     )
 
-<<<<<<< HEAD
     ctnBusca.pack(fill="x", padx=30, pady=25)
     inputBusca.pack(side="left", fill="x", expand=True, padx=(0, 8))
     btnBusca.pack(side="left")
@@ -544,19 +536,4 @@ A validação do técnico responsável é obrigatória."
     btnVoltar.pack()
 
     inputBusca.bind("<Return>", lambda event: buscaOS())
-=======
-    # Posicionamento
-    ctnBusca.pack(pady=30, padx=30)
-    ctnBuscaResultado.pack(pady=20, padx=10)
-    ctnVoltar.pack()
-
-    inputBusca.grid(row=0, column=1, padx=5, pady=10)
-    btnBusca.grid(row=0, column=2, padx=5)
-
-    listaResultado.pack()
-
-    btnVoltar.pack(pady=10)
-
-    # Carrega todas as OS ao abrir a tela
->>>>>>> origin/develop
     buscaOS()
